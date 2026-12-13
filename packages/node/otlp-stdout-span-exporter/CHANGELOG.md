@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Security
+
+- Raised the minimum peer versions to OpenTelemetry core and trace SDK 2.8.0 and OTLP transformer 0.219.0. Transformer releases starting at 0.300.0 require the next SDK major version and are excluded.
+- Updated Jest and ESLint. Use Node.js 24 for development and builds. The package still supports Node.js 18.19 at runtime.
+
 ## [0.17.3] - 2025-06-19
 
 ### Fixed

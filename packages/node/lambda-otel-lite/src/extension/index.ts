@@ -52,7 +52,9 @@ function parseRuntimeApi(): { host: string; port: number } {
   const parsedPort = parseInt(port, 10);
   const isValidPort = !isNaN(parsedPort) && parsedPort >= 0 && parsedPort <= 65535;
   if (!isValidPort) {
-    logger.warn(`[extension] Invalid port value "${port}" in AWS_LAMBDA_RUNTIME_API. Defaulting to ${DEFAULT_RUNTIME_API_PORT}.`);
+    logger.warn(
+      `[extension] Invalid port value "${port}" in AWS_LAMBDA_RUNTIME_API. Defaulting to ${DEFAULT_RUNTIME_API_PORT}.`
+    );
   }
   return {
     host: host || 'localhost',
@@ -89,7 +91,7 @@ async function httpRequest(
         resolve({
           status: res.statusCode || 500,
           headers: res.headers,
-          body: body
+          body: body,
         });
       });
 

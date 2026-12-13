@@ -1,7 +1,6 @@
 /// <reference types="jest" />
 
 import { jest, describe, it, beforeEach, afterEach, expect } from '@jest/globals';
-import { SpyInstance } from 'jest-mock';
 import { OTLPStdoutSpanExporter, LogLevel, OutputType } from '../otlp_stdout_span_exporter';
 import { ReadableSpan } from '@opentelemetry/sdk-trace-base';
 import { ExportResultCode } from '@opentelemetry/core';
@@ -34,7 +33,7 @@ jest.mock('fs', () => ({
 }));
 
 describe('OTLPStdoutSpanExporter', () => {
-  let mockWrite: SpyInstance<any>;
+  let mockWrite: jest.SpiedFunction<typeof process.stdout.write>;
   let originalEnv: NodeJS.ProcessEnv;
 
   beforeEach(() => {
@@ -398,7 +397,7 @@ describe('OTLPStdoutSpanExporter', () => {
 });
 
 describe('OTLPStdoutSpanExporter Header Parsing', () => {
-  let mockWrite: SpyInstance<any>;
+  let mockWrite: jest.SpiedFunction<typeof process.stdout.write>;
   let originalEnv: NodeJS.ProcessEnv;
 
   beforeEach(() => {

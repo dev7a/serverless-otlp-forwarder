@@ -43,7 +43,6 @@ interface LambdaOtelState {
 
 /** Extend NodeJS.Global to include our state */
 declare global {
-  // eslint-disable-next-line no-var
   var _lambdaOtelState: LambdaOtelState;
 }
 

@@ -97,7 +97,7 @@ interface Output {
 class StdOutput implements Output {
   writeLine(line: string, callback: (err?: Error) => void): void {
     process.stdout.write(line + '\n', (err) => {
-      callback(err);
+      callback(err ?? undefined);
     });
   }
 }

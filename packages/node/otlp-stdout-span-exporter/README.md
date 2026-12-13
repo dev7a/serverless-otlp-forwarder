@@ -49,17 +49,17 @@ npm install @dev7a/otlp-stdout-span-exporter
 This package requires the following OpenTelemetry packages to be installed:
 
 ```bash
-npm install @opentelemetry/api @opentelemetry/core @opentelemetry/otlp-transformer @opentelemetry/sdk-trace-base
+npm install @opentelemetry/api@1.9 @opentelemetry/core@2 @opentelemetry/otlp-transformer@0.223 @opentelemetry/sdk-trace-base@2
 ```
 
 Or install everything in one command:
 
 ```bash
-npm install @dev7a/otlp-stdout-span-exporter @opentelemetry/api @opentelemetry/core @opentelemetry/otlp-transformer @opentelemetry/sdk-trace-base
+npm install @dev7a/otlp-stdout-span-exporter @opentelemetry/api@1.9 @opentelemetry/core@2 @opentelemetry/otlp-transformer@0.223 @opentelemetry/sdk-trace-base@2
 ```
 
 >[!NOTE]
->This package requires OpenTelemetry SDK 2.x (with API 1.3.0+). If you're using OpenTelemetry 1.x, please use version 0.15.0 of this package.
+> This package requires OpenTelemetry SDK 2.8 or later in the 2.x series, API 1.3 through 1.9, and a compatible OTLP transformer (0.219.x or later, before 0.300.0). For OpenTelemetry SDK 1.x, use version 0.15.0 of this package.
 
 ## Usage
 
