@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![OpenTelemetry](https://img.shields.io/badge/OpenTelemetry-enabled-blue.svg)](https://opentelemetry.io)
 ![AWS Lambda](https://img.shields.io/badge/AWS-Lambda-orange?logo=amazon-aws)
-[![Rust](https://img.shields.io/badge/Rust-1.84%2B-orange.svg)](https://www.rust-lang.org)
+[![Rust](https://img.shields.io/badge/Rust-1.91.1%2B-orange.svg)](https://www.rust-lang.org)
 [![Python](https://img.shields.io/badge/Python-3.13%2B-blue.svg)](https://www.python.org)
 [![Node.js](https://img.shields.io/badge/Node.js-22.x-green.svg)](https://nodejs.org)
 ![Stability: Experimental](https://img.shields.io/badge/stability-Experimental-important.svg)
@@ -83,7 +83,7 @@ A multi-language demo application is included in the [`./demo`](./demo/) directo
 
 Get the Serverless OTLP Forwarder up and running in your AWS account:
 
-1.  **Prerequisites**: Ensure you have AWS CLI, AWS SAM CLI, and language-specific build tools (Rust/Cargo, Node/npm, Python/pip) installed.
+1.  **Prerequisites**: Ensure you have AWS CLI, AWS SAM CLI, and language-specific build tools (Rust 1.91.1 or later with Cargo, Node/npm, Python/pip) installed.
 2.  **Configure Collector Secret**: Store your OTLP collector endpoint and authentication details in AWS Secrets Manager.
     ```bash
     aws secretsmanager create-secret \

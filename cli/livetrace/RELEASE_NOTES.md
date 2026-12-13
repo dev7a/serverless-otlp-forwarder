@@ -1,6 +1,6 @@
 ## livetrace v0.3.0 - 2026-11-01
 
-Requires Rust 1.85 or later. Public forwarding functions now accept reqwest 0.13 clients.
+Requires Rust 1.91.1 or later. Public forwarding functions now accept reqwest 0.13 clients.
 
 This release upgrades to OpenTelemetry protobuf 0.32 and `otlp-stdout-span-exporter 0.18.0`, requiring the patched `opentelemetry_sdk 0.32.1`. Trace display handles the new string-table reference variant.
 

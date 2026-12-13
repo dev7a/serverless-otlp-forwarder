@@ -40,7 +40,7 @@ on:
         value: ${{ jobs.determine_publish.outputs.tag_name }}
 env:
   CARGO_TERM_COLOR: always
-  RUST_VERSION: "1.85" # Consistent with other workflows
+  RUST_VERSION: "1.91.1" # Consistent with other workflows
 
 permissions:
   contents: write # Needed for pushing tags

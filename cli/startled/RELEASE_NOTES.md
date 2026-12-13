@@ -1,6 +1,6 @@
 # Release Notes for startled v0.10.0
 
-Requires Rust 1.85 or later. Public telemetry initialization now returns the OpenTelemetry 0.32 `SdkTracerProvider`.
+Requires Rust 1.91.1 or later. Public telemetry initialization now returns the OpenTelemetry 0.32 `SdkTracerProvider`.
 
 This release upgrades telemetry to OpenTelemetry 0.32, requires the baggage propagation fix in `opentelemetry_sdk 0.32.1`, and uses `otlp-sigv4-client 0.14.0`.
 
