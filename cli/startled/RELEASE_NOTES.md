@@ -1,3 +1,13 @@
+# Release Notes for startled v0.11.0
+
+This release updates the AWS SDK and includes security fixes for JSON parsing and TLS. The AWS clients no longer pull in the legacy `rustls 0.21` stack.
+
+Source builds now require Rust 1.91.1 or later. To install with the updated lockfile, run `cargo install startled --version 0.11.0 --locked`.
+
+If you use the optional `startled-proxy` Lambda function, update its deployment separately. Upgrading the CLI leaves existing proxy deployments unchanged.
+
+---
+
 # Release Notes for startled v0.10.0
 
 Requires Rust 1.85 or later. Public telemetry initialization now returns the OpenTelemetry 0.32 `SdkTracerProvider`.

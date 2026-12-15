@@ -76,7 +76,7 @@
 
 ## Prerequisites
 
--   **Rust and Cargo**: Necessary for building and installing `startled` from source. ([Install Rust](https://www.rust-lang.org/tools/install))
+-   **Rust 1.91.1 or later** is required for source builds and Cargo installs. [Install Rust](https://www.rust-lang.org/tools/install)
 -   **AWS CLI**: Must be configured with appropriate credentials and permissions for AWS Lambda and CloudFormation interactions. ([Configure AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-quickstart.html))
 -   **AWS SAM CLI** (Optional): Required only if you want to deploy the proxy function for enhanced client-side duration measurements. ([Install SAM CLI](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html))
 
@@ -112,7 +112,7 @@ For enhanced client-side duration measurements that minimize network latency fro
 
 ### Installing the Proxy Function from AWS Serverless Application Repository (SAR)
 
-The easiest way to deploy the proxy function is through the AWS Serverless Application Repository:
+The examples below require `startled-proxy` 0.1.2 in SAR. If that version is unavailable, [build and deploy the proxy from source](proxy/README.md#development). Existing deployments need a stack update to pick up the dependency fixes.
 
 1. **Deploy via AWS Console:**
    - Visit the [startled-proxy SAR application](https://serverlessrepo.aws.amazon.com/applications/us-east-1/961341555982/startled-proxy)
@@ -124,7 +124,7 @@ The easiest way to deploy the proxy function is through the AWS Serverless Appli
    # Create the application
    aws serverlessrepo create-cloud-formation-template \
        --application-id arn:aws:serverlessrepo:us-east-1:961341555982:applications/startled-proxy \
-       --semantic-version 0.1.1
+       --semantic-version 0.1.2
 
    # Deploy using the returned template URL
    aws cloudformation create-stack \
@@ -145,14 +145,15 @@ The easiest way to deploy the proxy function is through the AWS Serverless Appli
      StartledProxyApp:
        Type: AWS::Serverless::Application
        Properties:
-         ApplicationId: arn:aws:serverlessrepo:us-east-1:961341555982:applications/startled-proxy
-         SemanticVersion: 0.1.1
+         Location:
+           ApplicationId: arn:aws:serverlessrepo:us-east-1:961341555982:applications/startled-proxy
+           SemanticVersion: 0.1.2
          Parameters:
            FunctionName: startled-proxy
    EOF
 
    # Deploy with SAM
-   sam deploy --template-file proxy-template.yaml --stack-name startled-proxy --capabilities CAPABILITY_IAM
+   sam deploy --template-file proxy-template.yaml --stack-name startled-proxy --capabilities CAPABILITY_IAM CAPABILITY_AUTO_EXPAND
    ```
 
 ### Security Configuration
@@ -161,7 +162,7 @@ The proxy function includes several security parameters you can configure during
 
 - **`FunctionName`**: The name for the proxy function (default: `startled-proxy`)
 - **`TargetFunctionResource`**: Controls which functions the proxy can invoke (default: `*` for all functions)
-- **`PrincipalOrgID`**: Restricts function access to specific AWS Organization members (optional)
+- **`PrincipalOrgID`**: Checks the organization ID of the proxy execution role when present (optional). Use `TargetFunctionResource` to restrict target accounts.
 
 ### Using the Proxy Function
 
