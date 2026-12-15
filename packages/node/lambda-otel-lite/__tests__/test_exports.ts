@@ -27,6 +27,14 @@ describe('Package exports', () => {
     );
   });
 
+  it('exposes the same telemetry initializer and processor as the main entry point', async () => {
+    const main = await import('../src');
+    const telemetry = await import('../src/telemetry');
+
+    expect(telemetry.initTelemetry).toBe(main.initTelemetry);
+    expect(telemetry.LambdaSpanProcessor).toBe(main.LambdaSpanProcessor);
+  });
+
   it('should have extractors directory in source', () => {
     // Check if src/extractors exists and contains the expected files
     const extractorsDir = path.resolve(__dirname, '../src/extractors');
