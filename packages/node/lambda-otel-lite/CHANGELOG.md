@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Security
+
+- Updated the OpenTelemetry SDK to 2.12.1 and selected the matching OTLP transformer 0.223.2 for the stdout exporter. This removes the vulnerable `protobufjs` dependency and prevents npm from selecting a transformer that requires SDK 3.x.
+- Updated Jest and ESLint. Use Node.js 24 for development and builds. The package still supports Node.js 18.19 at runtime.
+
 ## [0.16.3] - 2025-06-20
 
 ### Fixed

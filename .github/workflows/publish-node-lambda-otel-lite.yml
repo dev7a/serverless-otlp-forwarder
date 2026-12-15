@@ -13,35 +13,36 @@ on:
     paths:
       - 'packages/node/lambda-otel-lite/**'
 
-# Add permissions needed for the workflow
-permissions:
-  contents: write  # Needed for pushing tags
-  id-token: write # Needed for publishing to npm
+permissions: {}
 
 jobs:
   test:
+    permissions:
+      contents: read
     strategy:
       matrix:
         include:
           # x64 runner
           - os: ubuntu-24.04
             arch: x64
-            node-version: '18'
+            node-version: '24'
           # arm64 runner
           - os: ubuntu-24.04-arm
             arch: arm64
-            node-version: '18'
+            node-version: '24'
     runs-on: ${{ matrix.os }}
     defaults:
       run:
         working-directory: packages/node/lambda-otel-lite
 
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'approved')
+    if: github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'approved')
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: ${{ matrix.node-version }}
           architecture: ${{ matrix.arch }}
@@ -49,22 +50,67 @@ jobs:
           cache-dependency-path: packages/node/lambda-otel-lite/package-lock.json
 
       - name: Install dependencies
-        run: npm ci
-
-      - name: Generate version file
-        run: npm run generate:version
+        run: npm ci --ignore-scripts
 
       - name: Run quality checks
         run: |
+          set -euo pipefail
+          npm run build
           npm run lint
           npm test
-          npm run build
+
+      - name: Set up minimum supported runtime
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '18.19.0'
+          architecture: ${{ matrix.arch }}
+          package-manager-cache: false
+
+      - name: Smoke test the built package on Node 18.19
+        run: |
+          node <<'JS'
+          const { tracer, completionHandler } = require('./dist').initTelemetry();
+          const span = tracer.startSpan('lambda-smoke-test');
+          require('node:assert/strict').ok(span.isRecording());
+          span.end();
+          completionHandler.complete();
+          JS
+
+  check_version:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - name: Skip an already tagged version before entering the publish environment
+        id: version
+        working-directory: packages/node/lambda-otel-lite
+        run: |
+          set -euo pipefail
+          version=$(jq -er '
+            select(.name == "@dev7a/lambda-otel-lite") | .version |
+            select(test("\\A(0|[1-9][0-9]*)([.](0|[1-9][0-9]*)){2}\\z"))
+          ' package.json)
+          tag="packages/node/lambda-otel-lite-v$version"
+          git check-ref-format "refs/tags/$tag"
+          existing=$(git ls-remote --refs origin "refs/tags/$tag")
+          if [[ -z "$existing" ]]; then
+            echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          fi
 
   publish:
-    needs: test
-    # Only run on pushes to main, never on PRs
-    if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    needs: [test, check_version]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.check_version.outputs.tag != ''
+    permissions:
+      contents: write
+      id-token: write  # npm trusted publishing
+    concurrency: npm-lambda-otel-lite
+    env:
+      RELEASE_TAG: ${{ needs.check_version.outputs.tag }}
+    runs-on: ubuntu-24.04
     environment:
       name: npm-publish
       url: https://www.npmjs.com/package/@dev7a/lambda-otel-lite
@@ -73,51 +119,40 @@ jobs:
         working-directory: packages/node/lambda-otel-lite
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
-          node-version: '18'
+          node-version: '24'
           architecture: x64
-          cache: 'npm'
-          cache-dependency-path: packages/node/lambda-otel-lite/package-lock.json
+          package-manager-cache: false
           registry-url: 'https://registry.npmjs.org'
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
 
-      - name: Generate version file
-        run: npm run generate:version
-
-      - name: Build package
-        run: npm run build
-
-      - name: Verify package version
-        id: version_check
+      - name: Build and verify package version
         run: |
-          PACKAGE_VERSION=$(node -p "require('./package.json').version")
-          VERSION_TS_VERSION=$(grep -o '"[0-9]\+\.[0-9]\+\.[0-9]\+"' src/version.ts | tr -d '"')
-          TAG_NAME="packages/node/lambda-otel-lite-v$PACKAGE_VERSION"
-          echo "tag_name=$TAG_NAME" >> $GITHUB_OUTPUT
-          
-          if [ "$PACKAGE_VERSION" != "$VERSION_TS_VERSION" ]; then
-            echo "Version mismatch: package.json ($PACKAGE_VERSION) != version.ts ($VERSION_TS_VERSION)"
+          set -euo pipefail
+          npm run build
+          version=$(node -p "require('./dist/version.js').VERSION")
+          if [[ "$RELEASE_TAG" != "packages/node/lambda-otel-lite-v$version" ]]; then
+            echo "Built package version does not match $RELEASE_TAG" >&2
             exit 1
           fi
-          
-          if git tag -l | grep -q "$TAG_NAME"; then
-            echo "Version $PACKAGE_VERSION already published"
+
+          # A previous run may have published successfully before its tag push failed.
+          versions=$(npm view --prefer-online --json "@dev7a/lambda-otel-lite" versions)
+          if ! jq -e --arg v "$version" 'type == "array" and index($v) == null' <<< "$versions" >/dev/null; then
+            echo "Cannot confirm $version is unpublished. Check npm and the release tag before retrying." >&2
             exit 1
           fi
-          echo "Publishing version $PACKAGE_VERSION with tag $TAG_NAME"
 
       - name: Publish to npm
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --access public
+        run: npm publish --ignore-scripts --access public
 
-      - name: Create and push tag
-        run: |
-          git tag "${{ steps.version_check.outputs.tag_name }}"
-          git push origin "${{ steps.version_check.outputs.tag_name }}" 
+      - name: Tag the published commit
+        run: git push origin "$GITHUB_SHA:refs/tags/$RELEASE_TAG"

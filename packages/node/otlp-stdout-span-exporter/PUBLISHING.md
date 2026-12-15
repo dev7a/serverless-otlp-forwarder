@@ -78,7 +78,7 @@ Before publishing a new version of `@dev7a/otlp-stdout-span-exporter`, ensure al
 - Always run `npm run build` before publishing (which automatically generates the `version.ts` file)
 - Test the package with different Node.js versions
 - Consider cross-platform compatibility
-- Test with the minimum supported Node.js version
+- After building on Node.js 24, run `node scripts/test-serialization.js` on Node.js 18.19 to verify that the minimum runtime can export an actual span.
 - Consider running security checks
 - Remember to update any related documentation or examples in the main repository
 - Ensure GZIP compression functionality is properly tested at all levels (0-9)
