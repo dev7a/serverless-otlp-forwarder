@@ -19,7 +19,7 @@ version = "0.9.0"
 edition = "2021"
 authors = ["Alessandro Bologna <alessandro.bologna@gmail.com>"]
 license = "MIT"
-rust-version = "1.85"
+rust-version = "1.91.1"
 
 [workspace.dependencies]
 # Local packages
@@ -54,18 +54,19 @@ opentelemetry-aws = { version = "0.20.0", features = ["detector-aws-lambda"] }
 tracing-opentelemetry = "0.33.0"
 reqwest-tracing = { version = "0.7.1", features = ["opentelemetry_0_32"] }
 
-# AWS related
-aws-config = { version = "1.8.0", features = ["behavior-version-latest"] }
-aws-sdk-sts = { version = "1.75.0", features = ["behavior-version-latest"] }
+# Keep the modern HTTPS client without also enabling the legacy rustls 0.21 stack.
+aws-config = { version = "1.8.18", features = ["behavior-version-latest"] }
+# Livetrace only uses regional GetCallerIdentity, which signs with SigV4.
+aws-sdk-sts = { version = "1.107.0", default-features = false, features = ["default-https-client", "rt-tokio", "behavior-version-latest"] }
 aws-smithy-runtime-api = { version = "1.8.0", features = ["http-1x"] }
 aws-credential-types = "1.2.3"
 aws-sdk-secretsmanager = { version = "1.77.0", features = ["behavior-version-latest"] }
 aws-sigv4 = "1.3.1"
-aws-sdk-lambda = "1.85.0"
-aws-sdk-cloudformation = "1.81.0"
-aws-sdk-dynamodb = "1.80.0"
-aws-sdk-kinesis = { version = "1.77.0", default-features = false, features = ["rt-tokio"] }
-aws-sdk-cloudwatchlogs = { version = "1.89.0", features = ["behavior-version-latest"] }
+aws-sdk-lambda = { version = "1.131.0", default-features = false, features = ["default-https-client", "rt-tokio"] }
+aws-sdk-cloudformation = { version = "1.117.0", default-features = false, features = ["default-https-client", "rt-tokio"] }
+aws-sdk-dynamodb = { version = "1.116.0", default-features = false, features = ["default-https-client", "rt-tokio"] }
+aws-sdk-kinesis = { version = "1.109.0", default-features = false, features = ["rt-tokio"] }
+aws-sdk-cloudwatchlogs = { version = "1.140.0", default-features = false, features = ["default-https-client", "rt-tokio", "behavior-version-latest"] }
 lambda_runtime = { version = "1.1.2", features = ["anyhow", "tracing", "opentelemetry"] }
 lambda-extension = "1.0.4"
 aws_lambda_events = { version = "1.1.2", default-features = false, features = ["apigw", "alb", "sqs"] }

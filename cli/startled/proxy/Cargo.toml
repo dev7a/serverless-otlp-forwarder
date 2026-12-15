@@ -2,6 +2,7 @@
 name = "proxy"
 version = "0.1.0"
 edition = "2021"
+rust-version = "1.91.1"
 authors = ["Alessandro Bologna <alessandro.bologna@gmail.com>"]
 license = "MIT"
 description = "Startled Proxy"
@@ -13,8 +14,8 @@ lambda_runtime = "1.1.2"
 serde = "1.0.214"
 serde_json = "1.0.134"
 tokio = "1.45.1"
-aws-config = "1.8.0"
-aws-sdk-lambda = "1.85.0"
+aws-config = "1.8.18"
+aws-sdk-lambda = { version = "1.131.0", default-features = false, features = ["default-https-client", "rt-tokio"] }
 
 [[bin]]
 name = "proxy"

@@ -33,7 +33,7 @@ on:
 
 env:
   CARGO_TERM_COLOR: always
-  RUST_VERSION: "1.85" 
+  RUST_VERSION: "1.91.1"
 
 jobs:
   build_and_upload_binaries:
