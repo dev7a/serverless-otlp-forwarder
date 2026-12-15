@@ -1,3 +1,9 @@
+## livetrace v0.4.0 - 2026-12-15
+
+This release updates the AWS SDK and includes security fixes for JSON parsing and TLS. The AWS clients no longer pull in the legacy `rustls 0.21` stack.
+
+Source builds now require Rust 1.91.1 or later. To install with the updated lockfile, run `cargo install livetrace --version 0.4.0 --locked`.
+
 ## livetrace v0.3.0 - 2026-11-01
 
 Requires Rust 1.85 or later. Public forwarding functions now accept reqwest 0.13 clients.

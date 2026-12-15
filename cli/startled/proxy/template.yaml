@@ -13,7 +13,7 @@ Metadata:
     Capabilities: [CAPABILITY_IAM]
     Labels: ['startled', 'proxy', 'benchmark', 'performance', 'lambda', 'otel', 'opentelemetry']
     HomePageUrl: https://github.com/dev7a/serverless-otlp-forwarder
-    SemanticVersion: 0.1.1
+    SemanticVersion: 0.1.2
     SourceCodeUrl: https://github.com/dev7a/serverless-otlp-forwarder/tree/main/cli/startled/proxy
 
 Parameters:
@@ -28,7 +28,7 @@ Parameters:
   PrincipalOrgID:
     Type: String
     Default: ''
-    Description: (Optional) The AWS Organization ID to restrict invocations to. If provided, the proxy can only invoke functions in accounts within this organization.
+    Description: Optional organization ID checked against the proxy execution role when available. Use TargetFunctionResource to limit which accounts and functions the proxy can invoke.
 
 Conditions:
   HasPrincipalOrgID: !Not [!Equals [!Ref PrincipalOrgID, '']]

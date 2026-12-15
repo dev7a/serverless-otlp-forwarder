@@ -93,7 +93,7 @@ Or, you can use the Lambda Otel Lite library, which also simplifies setting up y
 
 ### Prerequisites
 
-*   Rust toolchain (latest stable recommended). You can install it from [rustup.rs](https://rustup.rs/).
+*   Rust 1.91.1 or later for source builds and Cargo installs. You can install it from [rustup.rs](https://rustup.rs/).
 *   AWS Credentials configured (via environment variables, shared credentials file, etc.) accessible to the tool, with permissions to read CloudWatch Logs and, if using stack discovery, CloudFormation resources.
 
 ### From Crates.io (Recommended)
